@@ -15,7 +15,7 @@
   const STEPS = 8;
   const WT = [1, 1, 1, 1, 1.7, 1, 1, 1.1];
   const CUM = WT.reduce((a, w) => (a.push(a[a.length - 1] + w), a), [0]), TOT = CUM[STEPS];
-  const HOLD = k => k === 4 ? .86 : .62;
+  const HOLD = k => k === 4 ? .8 : .42;   // v13: el cambio llega antes, con menos scroll
 
   const VIO = "#796ba9", VIO2 = "#9a90c8", GRN = "#4fa86d", GRN2 = "#79b788", BLU = "#36b1e7", BLU2 = "#75bde8";
   const YEL = "#f5e444", YP = "#efe7a4", INK = "#111", PILL = "#6f6f6a";
@@ -31,33 +31,53 @@
   // grupo de cada punto en los racimos: celeste, verde, violeta (los amarillos se reparten)
   { const cnt = [0, 0, 0]; dotsData.forEach(d => { d.c = d.g < 3 ? [2, 1, 0][d.g] : d.cl; d.j = cnt[d.c]++; }); }
 
-  let MODE = null, L = null, dots = [], groups = [], poster = null, layerParts = null, lastAct = -2, curK = -1;
+  let lastAsp = 0, manAct = -1, MODE = null, L = null, dots = [], groups = [], poster = null, layerParts = null, lastAct = -2, curK = -1;
 
   /* ---------- composiciones ---------- */
   const T = (x, y) => [x * .92, 73 + y * .92];   // coordenadas tomadas del diseño
   function layoutFor(mode) {
-    if (mode === "h") return {
+    if (mode === "h") return widen({
       W: 1000, H: 560, fs: 21, ph: 38,
       p0: { pills: [["En", ...T(155, 100)], ["mismo", ...T(215, 152)], ["territorio", ...T(168, 203)], ["conviven", ...T(398, 203)], ["distintas", ...T(258, 254)], ["miradas", ...T(148, 305)]], arrow: T(392, 305), legend: T(75, 392), lw: 128, poster: [550, 110, 403, 300] },
-      p1: { words: [["La", 155, 75], ["info", 350, 75], ["está", 648, 75], ["dispersa", 990, 75], ["y", 147, 200], ["algunas", 372, 200], ["voces", 655, 200], ["pesan", 850, 200], ["más", 963, 200], ["que", 836, 293], ["otras", 970, 293]].map(([w, x, y]) => [w, ...T(x, y)]), cloud: T(512, 205), sig: 66 },
-      p2: { pills: [["ATLAS", ...T(279, 200)], ["junta", ...T(279, 272)], ["lo que", ...T(790, 200)], ["hay", ...T(790, 272)]], cl: [T(432, 150), T(655, 150), T(555, 345)], sp: 6.6 },
-      p3: { pills: [["Ordena", ...T(279, 100)], ["y", ...T(545, 100)], ["Relaciona", ...T(815, 100)]], venn: [...T(548, 300), 92], note: [...T(120, 330), 190] },
-      p4: { pills: [["Territorio", ...T(279, 151)], ["medido en", ...T(279, 229)], ["capas", ...T(279, 305)]], stack: [...T(533, 118), 108, 46, 58], lab: T(733, 118) },
+      p1: { pills: [["La info", ...T(155, 100)], ["está", ...T(330, 100)], ["dispersa", ...T(215, 152)], ["y algunas", ...T(168, 203)], ["voces", ...T(370, 203)], ["pesan más", ...T(258, 254)], ["que otras", ...T(160, 305)]], cloud: T(790, 210), sig: 60 },
+      p2: { pills: [["ATLAS", ...T(200, 130)], ["junta", ...T(300, 182)], ["lo que", ...T(200, 234)], ["hay", ...T(300, 286)]], cl: [T(660, 150), T(880, 150), T(770, 340)], sp: 6.6 },
+      p3: { pills: [["Ordena", ...T(200, 150)], ["y", ...T(330, 202)], ["Relaciona", ...T(230, 254)]], venn: [...T(790, 232), 98], note: [...T(110, 330), 210] },
+      p4: { pills: [["Territorio", ...T(279, 151)], ["medido en", ...T(279, 229)], ["capas", ...T(279, 305)]], stack: [...T(600, 118), 108, 46, 58], lab: T(790, 118) },
       p5: { pills: [["Armá", ...T(279, 152)], ["tu propia", ...T(279, 230)], ["lectura", ...T(279, 307)]], grid: [...T(413, 147), 27.4, 27.7], note: [...T(733, 330), 220] },
       p6: { pills: [["Donde", ...T(155, 133), 0], ["cruzamos", ...T(405, 133), 0], ["conflictos", ...T(243, 183), VIO], ["necesidades", ...T(168, 234), GRN], ["y recursos", ...T(397, 234), BLU], ["aparecen", ...T(258, 286), 0], ["oportunidades", ...T(175, 339), "Y"]], arrow: T(392, 339), venn: [...T(833, 265), 80] },
       p7: { xs: [225, 350, 480, 610, 738, 862].map(x => x * .92), base: 300, giant: [500, 500, 158], lines: ["Qué podés hacer"] }
-    };
+    });
     return {
       W: 600, H: 1000, fs: 24, ph: 44,
       p0: { pills: [["En", 170, 110], ["mismo", 250, 162], ["territorio", 180, 214], ["conviven", 420, 214], ["distintas", 280, 266], ["miradas", 160, 318]], arrow: [415, 318], legend: [62, 386], lw: 175, poster: [50, 470, 500, 380] },
-      p1: { words: [["La", 70, 130], ["info", 190, 130], ["está", 320, 130], ["dispersa", 480, 130], ["y", 60, 840], ["algunas", 170, 840], ["voces", 320, 840], ["pesan", 450, 840], ["más", 545, 840], ["que", 450, 900], ["otras", 545, 900]], cloud: [300, 480], sig: 86 },
-      p2: { pills: [["ATLAS", 180, 140], ["junta", 420, 140], ["lo que", 180, 860], ["hay", 420, 860]], cl: [[190, 420], [410, 420], [300, 640]], sp: 8.6 },
+      p1: { pills: [["La info", 150, 110], ["está", 330, 110], ["dispersa", 480, 110], ["y algunas", 150, 162], ["voces", 330, 162], ["pesan más", 190, 214], ["que otras", 420, 214]], cloud: [300, 560], sig: 86 },
+      p2: { pills: [["ATLAS", 130, 120], ["junta", 300, 120], ["lo que", 470, 120], ["hay", 300, 172]], cl: [[190, 440], [410, 440], [300, 660]], sp: 8.6 },
       p3: { pills: [["Ordena", 130, 140], ["y", 300, 140], ["Relaciona", 470, 140]], venn: [300, 500, 140], note: [60, 790, 480] },
       p4: { pills: [["Territorio", 120, 120], ["medido en", 300, 120], ["capas", 480, 120]], stack: [300, 260, 150, 64, 72], lab: [60, 640] },
       p5: { pills: [["Armá", 130, 140], ["tu propia", 300, 140], ["lectura", 470, 140]], grid: [130, 300, 42, 46], note: [60, 760, 480] },
       p6: { pills: [["Donde", 150, 100, 0], ["cruzamos", 420, 100, 0], ["conflictos", 260, 156, VIO], ["necesidades", 160, 212, GRN], ["y recursos", 420, 212, BLU], ["aparecen", 290, 268, 0], ["oportunidades", 175, 324, "Y"]], arrow: [430, 324], venn: [300, 640, 125] },
       p7: { xs: [70, 160, 250, 340, 430, 520], base: 600, giant: [300, 830, 138], lines: ["Qué podés", "hacer"] }
     };
+  }
+
+  /* v13: en pantallas anchas el escenario se estira: el texto queda contra el borde izquierdo
+     y los gráficos contra el derecho (sin franjas blancas a los costados) */
+  function widen(L) {
+    const asp = innerWidth / Math.max(1, innerHeight - 56);
+    const W = Math.max(1000, Math.round(560 * asp)), ex = W - 1000;
+    if (!ex) return L;
+    const R = ex * .9, Lf = ex * .06;
+    const sh = (arr, d) => arr.forEach(a => { a[1] += d; });
+    L.W = W;
+    sh(L.p0.pills, Lf); L.p0.arrow[0] += Lf; L.p0.legend[0] += Lf; L.p0.poster[0] += R;
+    sh(L.p1.pills, Lf); L.p1.cloud[0] += R;
+    sh(L.p2.pills, Lf); L.p2.cl.forEach(c => c[0] += R);
+    sh(L.p3.pills, Lf); L.p3.venn[0] += R; L.p3.note[0] += Lf;
+    sh(L.p4.pills, Lf); L.p4.stack[0] += R * .8; L.p4.lab[0] += R * .9;
+    sh(L.p5.pills, Lf); L.p5.grid[0] += R * .55; L.p5.note[0] += R;
+    sh(L.p6.pills, Lf); L.p6.arrow[0] += Lf; L.p6.venn[0] += R;
+    L.p7.xs = L.p7.xs.map(x => x * W / 1000); L.p7.giant[0] = W / 2;
+    return L;
   }
 
   /* ---------- piezas ---------- */
@@ -80,7 +100,9 @@
 
   function build() {
     const mode = innerWidth / Math.max(1, innerHeight - 56) < .95 ? "v" : "h";
-    if (mode === MODE && svg.childNodes.length) return;
+    const asp = Math.round(innerWidth / Math.max(1, innerHeight - 56) * 20);
+    if (mode === MODE && asp === lastAsp && svg.childNodes.length) return;
+    lastAsp = asp;
     MODE = mode; L = layoutFor(mode);
     svg.innerHTML = "";
     svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
@@ -133,10 +155,7 @@
     }
 
     /* 1 · La info está dispersa y algunas voces pesan más que otras */
-    L.p1.words.forEach(([w, x, y], i) => {
-      const g = s("g", { class: "ip", transform: `translate(${x} ${y})` }, fgroups[1]);
-      s("text", { class: "ip-in ip-t i12-word", style: `--i:${i}`, "text-anchor": "middle", "font-size": L.fs * 1.05 }, g, w);
-    });
+    L.p1.pills.forEach(([t, x, y], i) => pill(fgroups[1], t, x, y, { i }));
 
     /* 2 · ATLAS junta lo que hay */
     L.p2.pills.forEach(([t, x, y], i) => pill(fgroups[2], t, x, y, { i, w: L.fs * 5.4 }));
@@ -169,6 +188,8 @@
         s("circle", { cx: -12, cy: -4.5, r: 5, fill: YEL, class: "i12-lab-dot" }, lab);
         s("text", { class: "i12-lab-t", "font-size": MODE === "h" ? 15 : 19 }, lab, gr.nombre.toLowerCase());
         s("text", { class: "i12-lab-c", y: MODE === "h" ? 18 : 22, "font-size": MODE === "h" ? 11.5 : 13.5 }, lab, gr.cats.map(c => c.nombre).join(" · "));
+        lab.addEventListener("pointerenter", () => { manAct = i; lastAct = -2; render(A.progress(sec)); });
+        lab.addEventListener("pointerleave", () => { manAct = -1; lastAct = -2; render(A.progress(sec)); });
         return { full, v, lab };
       });
     }
@@ -217,7 +238,8 @@
       });
     }
 
-    dots = dotsData.map(d => Object.assign({}, d, { el: s("circle", { r: 0 }, dotG) }));
+    const CATN = I.grupos.flatMap(g => g.cats.map(c => c.nombre)), PER = ["ciudadanía", "sector público", "sector privado", "ATLAS"];
+    dots = dotsData.map((d, i) => Object.assign({}, d, { el: s("circle", { r: 0, class: "idot" }, dotG), tema: CATN[i % CATN.length] + " · " + PER[d.g], ox: 0, oy: 0, vx: 0, vy: 0, bx: 0, by: 0, br: 0 }));
     preparePositions();
     groups = bgroups.map((g, k) => [g, fgroups[k]]);
     lastAct = -2; curK = -1;
@@ -300,9 +322,10 @@
     }
     dots.forEach((d, i) => {
       const a = layout(k, d, i), b = layout(k2, d, i), e = d.el;
-      e.setAttribute("cx", A.lerp(a[0], b[0], t).toFixed(1));
-      e.setAttribute("cy", A.lerp(a[1], b[1], t).toFixed(1));
-      e.setAttribute("r", Math.max(0, A.lerp(a[2], b[2], t)).toFixed(2));
+      d.bx = A.lerp(a[0], b[0], t); d.by = A.lerp(a[1], b[1], t); d.br = Math.max(0, A.lerp(a[2], b[2], t));
+      e.setAttribute("cx", (d.bx + d.ox).toFixed(1));
+      e.setAttribute("cy", (d.by + d.oy).toFixed(1));
+      e.setAttribute("r", d.br.toFixed(2));
       e.setAttribute("fill", a[3] === b[3] ? a[3] : mix(a[3], b[3], t));
       e.setAttribute("fill-opacity", A.lerp(a[4], b[4], t).toFixed(2));
       e.setAttribute("stroke", a[5] === b[5] ? a[5] : mix(a[5], b[5], t));
@@ -310,7 +333,7 @@
     });
     // capas: se enciende una por vez, de arriba hacia abajo
     if (layerParts) {
-      const act = k === 4 ? Math.min(4, Math.floor(local / HOLD(4) * 5)) : (k > 4 ? 4 : 0);
+      const act = manAct >= 0 && k === 4 ? manAct : k === 4 ? Math.min(4, Math.floor(local / HOLD(4) * 5)) : (k > 4 ? 4 : 0);
       if (act !== lastAct) {
         lastAct = act;
         layerParts.forEach((lp, i) => {
@@ -330,6 +353,33 @@
   }
 
   // el afiche respira: los puntos giran despacio alrededor del sol
+  /* v13: los puntos se corren con el cursor y muestran su tema */
+  const tip = document.createElement("div"); tip.className = "bub-tip i13-tip"; document.querySelector("#view-intro .istage").appendChild(tip);
+  let pmx = -9999, pmy = -9999;
+  svg.addEventListener("pointermove", e => {
+    const ctm = svg.getScreenCTM(); if (!ctm) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse()); pmx = p.x; pmy = p.y;
+  });
+  svg.addEventListener("pointerleave", () => { pmx = pmy = -9999; tip.classList.remove("on"); });
+  A.loop(() => {
+    if (document.body.dataset.view !== "intro" || !dots.length) return;
+    let best = null, bd = 1e9;
+    const R = MODE === "h" ? 70 : 90;
+    dots.forEach(d => {
+      if (d.br < .5) { d.ox *= .8; d.oy *= .8; return; }
+      const x = d.bx + d.ox, y = d.by + d.oy, dx = x - pmx, dy = y - pmy, dist = Math.hypot(dx, dy) || .01;
+      if (dist < R && curK !== 5) { const f = (1 - dist / R) * 3.2; d.vx += dx / dist * f; d.vy += dy / dist * f; }
+      d.vx += -d.ox * .08; d.vy += -d.oy * .08; d.vx *= .78; d.vy *= .78; d.ox += d.vx; d.oy += d.vy;
+      d.el.setAttribute("cx", (d.bx + d.ox).toFixed(1)); d.el.setAttribute("cy", (d.by + d.oy).toFixed(1));
+      const dd = Math.hypot(d.bx + d.ox - pmx, d.by + d.oy - pmy);
+      if (dd < d.br + 8 && dd < bd) { bd = dd; best = d; }
+    });
+    if (best && curK >= 1 && curK <= 3) {
+      const ctm = svg.getScreenCTM(), st = tip.parentElement.getBoundingClientRect();
+      const p = new DOMPoint(best.bx + best.ox, best.by + best.oy - best.br).matrixTransform(ctm);
+      tip.textContent = best.tema; tip.style.left = (p.x - st.left) + "px"; tip.style.top = (p.y - st.top - 6) + "px"; tip.classList.add("on");
+    } else tip.classList.remove("on");
+  });
   let tt = 0;
   A.loop(dt => {
     if (document.body.dataset.view !== "intro" || curK !== 0 || !poster) return;

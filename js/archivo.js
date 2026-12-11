@@ -38,6 +38,25 @@
     ["biblioteca", "Biblioteca", "Normativas, manuales, informes y bibliografía que sostienen a ATLAS.", academia],
     ["cargar", "Cargar información", "Exclusivo para el sector público, responsable de validar.", cargar]
   ];
+  /* v13: títulos grandes de cada sección y los temas de sus burbujas */
+  const TIT13 = { procesa: "¿Cómo\nprocesamos\nla info?", recoleccion: "¿Cómo\nse recolecta\nla info?", relaciones: "¿Cómo\ncreamos\nrelaciones?", normativa: "¿Qué\npodemos\ndesarrollar?", patrimonio: "Patrimonio\ne\nhistoria", poblacion: "¿Quién\ny\ncuánto?", numeros: "Números", fichas: "Fichas", noticias: "Noticias", biblioteca: "Biblioteca", cargar: "¿Cómo\ncargamos\nla info?" };
+  const TAG13 = { procesa: "Del dato a la lectura", recoleccion: "Diez fuentes, un parque", relaciones: "Una red viva", normativa: "Las reglas del predio", patrimonio: "De playón a parque", poblacion: "Personas y suelo", numeros: "El impacto, en cifras", fichas: "Todo lo que sabemos", noticias: "Lo que se publicó", biblioteca: "Para citar", cargar: "Solo sector público" };
+  const TOP13 = id => {
+    const cats = I.grupos.flatMap(g => g.cats.map(c => c.nombre));
+    const T = {
+      procesa: ["Recibir", "Geolocalizar", "Clasificar", "Relacionar", "Comparar", "Ciudadanía", "Sector público", "Sector privado"],
+      recoleccion: ["Drones", "Cámaras que cuentan", "Observación", "Normas", "Entrevistas", "Proyectos", "Sonido", "Wifi", "Datos oficiales", "App móvil"],
+      relaciones: ["Actores", "Temas", "Fichas", "Oportunidades", "Tensiones", "Coincidencias"],
+      normativa: ["Lote sobre Moldes", "El parque", "Galpón Mitre", "Estación", "Alturas", "Usos permitidos", "Patrimonio"],
+      patrimonio: ["Playón ferroviario", "Vagones", "Estación Colegiales", "Galpón", "Inauguración", "Vecinos"],
+      poblacion: ["Quién vive", "Quién viene", "Edades", "Valor del suelo", "Alquileres"],
+      numeros: ["Superficie", "Árboles", "Visitas", "Ruido", "Seguridad", "Empleo"],
+      noticias: ["Medios", "Vecinos", "Obras", "Reclamos", "Eventos"],
+      biblioteca: ["Normativas", "Manuales", "Informes", "Bibliografía", "Datos abiertos"],
+      cargar: ["Validar", "Corregir", "Fuente", "Sector público"]
+    };
+    return T[id] || cats;
+  };
   let stops = {}, curSec = null;
   const setStop = fn => { stops[curSec] = fn; };
   const stopAll = () => { Object.values(stops).forEach(f => f && f()); stops = {}; };
@@ -86,22 +105,24 @@
     const terr = D.espacios.find(e => e.id === st.territorio), act = terr.estado === "activo";
     const real = I.fichas.filter(f => f.real).length, contra = I.fichas.filter(f => f.estado === "contradictorio").length;
     const rev = I.fichas.filter(f => f.estado === "revision").length;
+    const cnt = k => I.fichas.filter(f => f.estado === k).length;
+    const ESTN = { validado: ["validada", "validadas"], desactualizado: ["desactualizada", "desactualizadas"], contradictorio: ["contradictoria", "contradictorias"], revision: ["en revisión", "en revisión"] };
     heroEl.innerHTML = `
       <p class="kicker ar-k">Evidencia · ${terr.nombre} · Comuna ${terr.comuna}</p>
-      <h2 class="ar-title">${act ? "Lo que sabemos del parque,<br>de dónde lo sabemos<br><span>y qué falta saber.</span>" : terr.estado === "completado" ? `${terr.nombre}<br><span>se leyó para comparar.</span>` : `${terr.nombre}<br><span>todavía no tiene lectura.</span>`}</h2>
+      ${act ? `<div class="evh">
+        <div class="evh-pills">
+          <button class="pill12 y evh-total slot13" data-stat="todos">${I.fichas.length} fichas informativas</button>
+          ${Object.keys(I.estados).map(k => { const n = cnt(k); return `<button class="pill12 slot13" data-stat="${k}" style="--c:${I.estados[k].color}"><i class="evh-dot"></i>${n} ${ESTN[k][n === 1 ? 0 : 1]}</button>`; }).join("")}
+        </div>
+        <div class="evh-brace" aria-hidden="true"><svg viewBox="0 0 20 160" preserveAspectRatio="none"><path d="M2 2H12V158H2" fill="none" stroke="#f5e444" stroke-width="2.4"/></svg><p>Las fichas se ordenan<br>según su estado</p></div>
+      </div>` : `<h2 class="ar-title">${terr.estado === "completado" ? `${terr.nombre}<br><span>se leyó para comparar.</span>` : `${terr.nombre}<br><span>todavía no tiene lectura.</span>`}</h2>`}
       <div class="ar-mirada"><span class="muted">Leyendo como</span>
         ${I.perfiles.map(p => `<button class="mpill${st.perfil === p.id ? " on" : ""}" style="--c:${p.color}" data-perfil="${p.id}"><i></i>${p.nombre}</button>`).join("")}
         <button class="mpill${st.perfil ? "" : " on"}" style="--c:#111" data-perfil=""><i></i>Mirada libre</button>
       </div>
-      ${act ? `<div class="ar-stats">
-        <button data-stat="todos"><b>${I.fichas.length}</b><span>fichas</span></button>
-        <button data-stat="real"><b>${real}</b><span>con fuente verificada</span></button>
-        <button data-stat="contradictorio"><b>${contra}</b><span>${contra === 1 ? "dato que se contradice" : "datos que se contradicen"}</span></button>
-        <button data-stat="revision"><b>${rev}</b><span>en revisión</span></button>
-      </div>` : ""}
-      <div class="ar-meta">
-        <label>Territorio <select id="f-terr">${D.espacios.map(e => `<option value="${e.id}"${e.id === st.territorio ? " selected" : ""}>${e.nombre}${e.estado === "activo" ? " · parque actual" : e.estado === "completado" ? " · completado (comparación)" : " · sin relevar"}</option>`).join("")}</select></label>
-        <button class="linkbtn" data-how>¿Cómo funciona?</button> <button class="linkbtn" data-guia>Ver la guía</button>
+      <div class="ar-meta evh-links">
+        <label><i class="evh-y"></i><span>/</span><select id="f-terr" aria-label="Territorio">${D.espacios.map(e => `<option value="${e.id}"${e.id === st.territorio ? " selected" : ""}>${e.nombre}${e.estado === "activo" ? " · parque actual" : e.estado === "completado" ? " · completado (comparación)" : " · sin relevar"}</option>`).join("")}</select></label>
+        <button class="linkbtn" data-how><i class="evh-y"></i>/¿cómo funciona?</button> <button class="linkbtn" data-guia><i class="evh-y"></i>/ver guía</button>
       </div>`;
     heroEl.querySelector("#f-terr").onchange = e => { st.territorio = e.target.value; refresh(); };
     heroEl.querySelectorAll("[data-perfil]").forEach(b => b.onclick = () => {
@@ -112,7 +133,7 @@
     heroEl.querySelectorAll("[data-stat]").forEach(b => b.onclick = () => {
       const k = b.dataset.stat;
       st.tab = "biblioteca"; st.q = ""; st.solo = false;
-      st.estado = ["contradictorio", "revision"].includes(k) ? k : "todos";
+      st.estado = Object.keys(I.estados).includes(k) ? k : "todos";
       st.origen = k === "real" ? "real" : "todos";
       if (k !== "todos" || true) st.cats = new Set(CATS.map(c => c.id));
       refresh(); goSec("fichas");
@@ -135,15 +156,15 @@
     if (terr.estado !== "activo") { startEl.innerHTML = ""; return; }
     const p = I.perfiles.find(x => x.id === st.perfil);
     const ids = EMPEZAR[st.perfil || "libre"];
-    startEl.innerHTML = `<p class="kicker">Para empezar${p ? `, <span class="hl" style="--c:${p.color}">desde tu mirada</span>` : ""}</p>
-      <div class="ar-cards">${ids.map((id, i) => {
-        const f = I.fichas.find(x => x.id === id), e = I.estados[f.estado], c = catById(f.cat), fu = fuente(f);
-        const bg = ["#796ba9", "#36b1e7", "#4fa86d"][i];
-        return `<button class="ar-card" data-open="${id}" style="--c:${e.color};--tile:${bg};--d:${i * .12 + .35}s">${route(id)}
-          <span class="ar-card-cat">${A.icon(c.forma, "#77776f", false)} ${c.nombre}</span>
-          <b>${f.titulo}</b>
-          <span class="ar-card-why">${f.relacion}</span>
-          <span class="ar-card-n">${String(i + 1).padStart(2, "0")}</span></button>`;
+    startEl.innerHTML = `<div class="q13-head"><h2 class="q13-title"><span class="pill12">Qué</span><span class="pill12">quiere</span><span class="pill12 y">saber</span><span class="pill12">la</span><span class="pill12">gente</span></h2><span class="q13-q" aria-hidden="true">?</span></div>
+      <p class="kicker">Para empezar${p ? `, <span class="hl" style="--c:${p.color}">desde tu mirada</span>` : ""}</p>
+      <div class="ar-cards q13-cards">${ids.map((id, i) => {
+        const f = I.fichas.find(x => x.id === id), e = I.estados[f.estado], c = catById(f.cat), g = I.grupos.find(gr => gr.cats.some(x => x.id === f.cat));
+        return `<button class="ar-card q13-card slot13" data-open="${id}" style="--c:${e.color};--d:${i * .1 + .2}s">
+          <b class="q13-t">${f.titulo}</b>
+          <span class="q13-tags"><span>${c.nombre}</span><span>${e.nombre}</span>${g ? `<span>${g.nombre}</span>` : ""}</span>
+          <span class="q13-why">${f.relacion}</span>
+          <span class="q13-go"><span class="arr12 k"></span>/ver ficha</span></button>`;
       }).join("")}</div>
       <button class="btn ar-all" data-allfichas>Abrir fichas →</button>`;
     startEl.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openFicha(b.dataset.open));
@@ -158,61 +179,21 @@
   function renderDots() {
     const terr = D.espacios.find(e => e.id === st.territorio);
     if (terr.estado !== "activo") { dotsEl.innerHTML = ""; dotsData = null; return; }
-    const F = I.fichas, real = F.filter(f => f.real).length;
-    const enInf = F.filter(f => inf.items[f.id]).length;
-    dotsEl.innerHTML = `<div class="ar-dots-stage">
-      <div class="ar-dots-txt">
-        <div class="adt"><p class="kicker">La evidencia, en círculos</p><h3>${F.length} fichas</h3><p>Cada círculo es un dato del parque. Los llenos tienen fuente verificada (${real}); los vacíos son de ejemplo (${F.length - real}).</p></div>
-        <div class="adt"><p class="kicker">Por estado</p><h3>No todo está igual de firme</h3><p>Se ordenan según su estado: validados, en revisión, contradictorios y desactualizados.</p></div>
-        <div class="adt"><p class="kicker">Tu informe</p><h3>${enInf ? `${enInf} en tu informe` : "Tu informe está vacío"}</h3><p>${enInf ? "Los amarillos son los que elegiste. Tocá cualquiera para abrirlo." : "Dale prioridad a una ficha y aparece acá en amarillo."}</p>
-          <button class="btn small" data-open-inf>Abrir tu informe</button></div>
-      </div>
-      <svg class="ar-dots-svg" viewBox="0 0 600 420" aria-hidden="true"></svg></div>`;
-    const sv = dotsEl.querySelector("svg");
-    const est = Object.keys(I.estados);
-    const lbls = est.map((k, i) => s("text", { x: 75 + i * 150, y: 380, "text-anchor": "middle", "font-size": 13, fill: "#111", opacity: 0 }, sv,
-      `${I.estados[k].nombre} · ${F.filter(f => f.estado === k).length}`));
-    let sd = 5; const r = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
-    const items = F.map((f, i) => {
-      const g = s("g", { style: "cursor:pointer" }, sv);
-      const c = s("circle", { r: 13, "data-v11c": "" }, g);
-      s("title", {}, g, f.titulo);
-      g.onclick = () => openFicha(f.id);
-      // posiciones
-      const A0 = [40 + r() * 520, 30 + r() * 320];
-      const ei = est.indexOf(f.estado), j = F.filter((x, k) => k < i && x.estado === f.estado).length;
-      const a = j * 2.4, rr = 17 * Math.sqrt(j);
-      const B0 = [75 + ei * 150 + Math.cos(a) * rr, 200 + Math.sin(a) * rr];
-      const C0 = [60 + (i % 8) * 68, 70 + Math.floor(i / 8) * 68];
-      return { f, g, c, A0, B0, C0 };
-    });
-    dotsData = { items, lbls };
-    dotsEl.querySelector("[data-open-inf]").onclick = openDrawer;
-    updateDots();
+    const F = I.fichas, enInf = F.filter(f => inf.items[f.id]).length;
+    if (!dotsData) {
+      dotsEl.innerHTML = `<div class="inf13">
+        <div class="inf13-txt"><h3><span class="hl13">Armá tu propio informe</span><br>con la información<br>que te interese<br>conocer</h3>
+          <p class="inf13-p">Cada círculo es una ficha. Pasá el cursor para leer de qué trata, tocala para abrirla y sumala a tu informe.</p>
+          <p class="inf13-n" data-inf-n></p><button class="btn small" data-open-inf>Abrir tu informe</button></div>
+        <div class="inf13-bub" data-bub></div></div>`;
+      dotsEl.querySelector("[data-open-inf]").onclick = openDrawer;
+      const imp = { validado: .95, revision: .55, contradictorio: .75, desactualizado: .35 };
+      dotsData = A.bubbles(dotsEl.querySelector("[data-bub]"), F.map((f, i) => ({ id: f.id, label: f.titulo, w: A.clamp((imp[f.estado] || .5) * (f.real ? 1 : .7) + ((i * 37) % 10) / 40, .1, 1), on: !!inf.items[f.id], go: it => openFicha(it.id) })), { seed: 7, fill: .4 });
+    }
+    dotsData.set(it => { it.on = !!inf.items[it.id]; });
+    dotsEl.querySelector("[data-inf-n]").textContent = enInf ? `${enInf} ${enInf === 1 ? "ficha" : "fichas"} en tu informe (con borde negro)` : "Tu informe está vacío";
   }
-  function updateDots() {
-    if (!dotsData) return;
-    const p = A.progress(dotsEl), f = A.clamp(p * 3, 0, 2.999), k = Math.floor(f), t = A.ease(A.seg(f - k, .55, 1));
-    dotsEl.querySelectorAll(".adt").forEach((el, i) => el.classList.toggle("on", i === k));
-    const P = [it => it.A0, it => it.B0, it => it.C0];
-    dotsData.items.forEach(it => {
-      const a = P[k](it), b = P[Math.min(2, k + 1)](it);
-      it.g.setAttribute("transform", `translate(${A.lerp(a[0], b[0], t).toFixed(1)} ${A.lerp(a[1], b[1], t).toFixed(1)})`);
-      const inI = !!inf.items[it.f.id], ec = I.estados[it.f.estado].color;
-      const kk = t > .5 ? Math.min(2, k + 1) : k;
-      // v11: borde de color fuerte + interior suave (el amarillo con su borde dorado)
-      const sk = c => (c || "").toLowerCase() === "#f5e444" ? "#dec414" : c;
-      const look = kk === 0 ? (it.f.real ? ["#111", .78, "#111"] : ["#111", 0, "#111"])
-        : kk === 1 ? [ec, .26, sk(ec)]
-        : inI ? [A.C.acento, .55, "#dec414"] : ["#d2d2cd", .25, "#a9a9a2"];
-      it.c.setAttribute("fill", look[0]); it.c.setAttribute("fill-opacity", look[1]);
-      it.c.setAttribute("stroke", look[2]);
-      it.c.setAttribute("stroke-width", 1.5);
-      it.c.setAttribute("r", kk === 2 && inI ? 17 : 13);
-    });
-    const lo = k === 0 ? t : k === 1 ? 1 - t : 0;
-    dotsData.lbls.forEach(l => l.setAttribute("opacity", lo));
-  }
+  function updateDots() {}
   addEventListener("scroll", () => { if (document.body.dataset.view === "archivo") requestAnimationFrame(updateDots); }, { passive: true });
 
   /* Índice fijo: salta a cada sección y marca dónde estás */
@@ -283,9 +264,19 @@
       return;
     }
     main.innerHTML = SECS.map(([id, n, bajada], i) => `<section class="ev-sec" id="ev-${id}">
-      <header class="ev-h"><span class="ev-n">${String(i + 1).padStart(2, "0")}</span><div><h3>${n}</h3><p>${bajada}</p></div></header>
+      <header class="ev-h sh13"><span class="sh13-num" aria-hidden="true">${i + 1}</span>
+        <div class="sh13-txt"><p class="sh13-tag">${TAG13[id] || n}</p><h3>${(TIT13[id] || n).split("\n").map((l, k) => `<span class="sl sl${k}">${l}</span>`).join("")}</h3><p class="sh13-sub">${bajada}</p></div>
+        <div class="sh13-bub" data-bubsec="${id}"></div></header>
       <div class="ev-body" id="evb-${id}"></div></section>`).join("");
     SECS.forEach(([id]) => renderSec(id));
+    // cada encabezado tiene su racimo: cada círculo es un tema de esa sección
+    SECS.forEach(([id], i) => {
+      const el = main.querySelector(`[data-bubsec="${id}"]`); if (!el) return;
+      const tps = TOP13(id);
+      const its = tps.map(t => ({ label: t, w: .35 + ((t.length * 7 + i * 13) % 10) / 15 }));
+      for (let k = its.length; k < 22; k++) its.push({ label: "", w: ((k * 17 + i * 7) % 10) / 34 });   // circulitos chicos sin nombre, para la densidad
+      A.bubbles(el, its, { seed: 11 + i * 5, fill: .3, maxR: .17 });
+    });
   }
   /* Vuelve a dibujar solo una sección (no mueve el scroll del resto) */
   function renderSec(id) {
