@@ -1,0 +1,131 @@
+/* =========================================================================
+   ATLAS v17 · la identidad de la web publicada (juanifuentescool.github.io/Atlas)
+   aplicada sobre la interfaz de atlas-version-mil. Solo cambia el diseño:
+   · Palabras de los títulos dentro de píldoras (borde gris fino, puntas redondas).
+   · Flechas amarillas, franja amarilla para resaltar, líneas grises finas.
+   · Tarjetas blancas redondeadas que se ponen amarillas con el hover.
+   · Paleta: violeta #9b6cff · verde #00e887 · celeste #08b8f8 · amarillo #f8e544 · negro #111
+   · Títulos: PP Right Grotesk · Textos: Neue Montreal (o Inter Tight)
+   ========================================================================= */
+@font-face{font-family:"ATLAS Titulo";src:local("PP Right Grotesk Light"),url(../fonts/PPRightGrotesk-Light.otf) format("opentype");font-weight:100 400;font-display:swap}
+@font-face{font-family:"ATLAS Titulo";src:local("PP Right Grotesk Medium"),url(../fonts/PPRightGrotesk-Medium.otf) format("opentype");font-weight:500 900;font-display:swap}
+@font-face{font-family:"ATLAS Texto";src:local("Neue Montreal Regular"),local("NeueMontreal-Regular"),local("PPNeueMontreal-Book"),url(../fonts/NeueMontreal-Regular.otf) format("opentype"),url(../fonts/InterTight-var.woff) format("woff");font-weight:300 450;font-display:swap}
+@font-face{font-family:"ATLAS Texto";src:local("Neue Montreal Medium"),local("NeueMontreal-Medium"),local("PPNeueMontreal-Medium"),url(../fonts/NeueMontreal-Medium.otf) format("opentype"),url(../fonts/InterTight-var.woff) format("woff");font-weight:451 900;font-display:swap}
+:root{
+  --ciudadanos:#9b6cff;--publico:#00e887;--privado:#08b8f8;--acento:#f8e544;
+  --line:#6f6f6a;--hair:#c9c9c4;--ink:#111;
+  --sans:"ATLAS Texto","Neue Montreal","Inter Tight",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:var(--sans);--titulo:"ATLAS Titulo","Inter Tight",sans-serif;--display:var(--titulo);
+  --e17:cubic-bezier(.2,.8,.2,1);--arr17:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M2 10H27M18 2l9 8-9 8' fill='none' stroke='%23f5e444' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body{background:#fbfbf9}
+
+
+/* ---------- Títulos ---------- */
+h1,h2,h3,.half-title,.ar-title{font-family:var(--titulo)!important;letter-spacing:-.02em!important}
+h1,h2{font-weight:300!important}
+h3,.half-title{font-weight:500!important}
+
+/* ---------- Píldoras de palabras (títulos) ---------- */
+.p17{display:flex!important;flex-wrap:wrap;gap:.32em .38em;align-items:center;line-height:1!important;max-width:none!important}
+.p17::after{display:none!important}
+.p17 .w17{display:inline-flex;align-items:center;justify-content:center;height:1.7em;padding:0 .62em;border:1.2px solid var(--line);border-radius:999px;background:#fff;color:#111;
+  font-family:var(--titulo);font-weight:500;letter-spacing:-.01em;white-space:nowrap;transition:background .2s,transform .35s var(--e17),translate .3s var(--e17)}
+.p17 .w17.y{background:var(--acento);border-color:#c9b92a}
+.p17 .w17:hover{background:var(--acento);transform:translateY(-3px)}
+.p17 .w17:nth-child(even){margin-top:.36em}
+.istep h2.p17{font-size:clamp(19px,1.9vw,28px)!important;margin:6px 0 16px!important;max-width:30em!important}
+.u-doors-title.p17{font-size:clamp(17px,1.6vw,24px)!important;justify-content:center;gap:.5em clamp(14px,3vw,48px)}
+.city-hello h2.p17{font-size:clamp(20px,2.2vw,32px)!important;justify-content:center;gap:.5em clamp(20px,6vw,90px)}
+#city .step h2.p17{font-size:clamp(16px,1.4vw,21px)!important}
+.cp-hero h1.p17,.ar-hero h1.p17,.op-hero h1.p17,.ar-title.p17,.nt-hero h1.p17{font-size:clamp(18px,1.9vw,28px)!important}
+.sv-head h2.p17{font-size:clamp(20px,2vw,30px)!important}
+
+/* ---------- Flecha amarilla ---------- */
+.arr17{display:inline-block;width:1.6em;height:1em;vertical-align:-.12em;margin-left:.35em;background:var(--arr17) no-repeat center/contain;transition:transform .25s var(--e17)}
+.arr17.dn{transform:rotate(90deg)}
+:hover > .arr17,a:hover .arr17,button:hover .arr17{transform:translateX(5px)}
+.half:hover .arr17{filter:brightness(0)}
+
+/* ---------- Resaltado: franja amarilla ---------- */
+.kicker,.sv-k{background:linear-gradient(var(--acento),var(--acento)) 0 60%/100% 78% no-repeat!important;color:#111!important;border:0!important;border-radius:0!important;padding:0 .3em!important;width:fit-content}
+.u-doors-head .kicker{background:none!important}
+.ar-hero h1 .muted,.ar-title em{color:#8a8a84}
+
+/* ---------- Botones, chips y pestañas: la misma píldora ---------- */
+.btn,.btn.ghost,.chip,.mpill,.ar-fab,.norte-go,.norte-btn,.cmp-btn,.zoom-ctrl button,.map-chip,.sections button,.subnav button,.topnav button,.ar-mirada button{border:1.2px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;transition:background .2s,translate .25s var(--e17)!important}
+.btn,.btn.ghost,.chip,.mpill,.ar-fab,.norte-go,.zoom-ctrl button,.map-chip{background:#fff!important;color:#111!important}
+.btn:hover,.btn.ghost:hover,.chip:hover,.chip.on,.mpill:hover,.mpill.on,.ar-fab:hover,.norte-go:hover,.norte-btn:hover,.cmp-btn:hover,.zoom-ctrl button:hover,.sections button:hover,.subnav button:hover{background:var(--acento)!important;color:#111!important}
+.btn::after,.btn.ghost::after{display:none!important}
+.sections button.on,.subnav button.on{background:#fff!important;color:#111!important;box-shadow:inset 0 -3px 0 var(--acento)!important}
+.mpill.on[data-perfil=""]{background:#111!important;color:#fff!important}
+
+/* ---------- Las tres puertas ---------- */
+.half{background:#fff!important;border:1.2px solid var(--line)!important;border-radius:22px!important;color:#111!important;box-shadow:none!important;transition:flex .5s var(--e17),background-color .25s,transform .35s var(--e17)!important}
+.half:hover,.half:focus-visible{background:var(--acento)!important;transform:translateY(-4px)}
+.half-pv{background:transparent!important}
+.half .kicker,.half-why,.half-cta,.half-badge.ghost{color:#111!important}
+.half-title{text-align:left}
+.half-badge{background:#fff!important;color:#111!important;border:1.2px solid var(--line)!important;border-radius:999px!important}
+.half.rec .half-badge{background:var(--acento)!important;border-color:#c9b92a!important}
+.half:hover .half-badge{background:#fff!important}
+.half-body,.half-meta{color:#3c3c37!important}
+
+/* ---------- Tarjetas e información: blancas, redondeadas, hover amarillo ---------- */
+.ar-card,.lcard,.fx-tile,.cx-card,.rc-card,.pb-card,.fl-card,.pv-card,.nz-card,.eq-card,.ev-card,.op-kpis > div,.nm-c,.cmp-card,.nt-does li,.guide-card,.cp-live{background:#fff!important;border:1.2px solid var(--line)!important;border-radius:20px!important;color:#111!important;box-shadow:none!important}
+:is(.ar-card,.lcard,.fx-tile,.cx-card,.rc-card,.pb-card,.fl-card,.pv-card,.nz-card,.eq-card,.ev-card,.op-kpis > div,.nm-c,.cmp-card,.nt-does li){transition:transform .3s var(--e17),background-color .25s!important}
+:is(.ar-card,.lcard,.fx-tile,.cx-card,.rc-card,.pb-card,.fl-card,.pv-card,.nz-card,.eq-card,.ev-card,.op-kpis > div,.nm-c,.cmp-card,.nt-does li):hover{background:var(--acento)!important;transform:translateY(-4px)}
+.ar-card *{color:#111}
+.op-row,.ficha,.lrow{transition:background-color .2s}
+.op-row:hover,.ficha:hover,.lrow:hover{background:#fdf8cc!important}
+/* cifras de Evidencia: píldoras */
+.ar-stats{display:flex!important;flex-wrap:wrap;gap:10px 12px!important}
+.ar-stats button{display:inline-flex!important;align-items:baseline;gap:8px;height:auto;padding:8px 18px!important;background:#fff!important;border:1.2px solid var(--line)!important;border-radius:999px!important;color:#111!important;transition:background .2s,transform .25s var(--e17)!important}
+.ar-stats button::before{content:"";width:8px;height:8px;border-radius:50%;background:#111;align-self:center}
+.ar-stats button:nth-child(2)::before{background:var(--publico)}.ar-stats button:nth-child(3)::before{background:#ff5a4e}.ar-stats button:nth-child(4)::before{background:var(--privado)}
+.ar-stats button:first-child{background:var(--acento)!important;border-color:#c9b92a!important}
+.ar-stats button:hover{background:var(--acento)!important;transform:translateY(-3px)}
+.ar-stats b{font-family:var(--titulo)!important;font-weight:500!important;font-size:20px!important;color:#111!important;display:inline!important}
+.ar-stats span{font-size:13px!important;color:#111!important}
+
+/* ---------- El parque: cifras en píldoras ---------- */
+.chapter{background:rgba(255,255,255,.96)!important;border:1.2px solid var(--line)!important;border-left:1.2px solid var(--line)!important;border-radius:20px!important;box-shadow:none!important}
+.chapter .stats{display:flex!important;flex-direction:column;align-items:flex-start;gap:22px!important;grid-template-columns:none!important;margin:14px 0 18px}
+.chapter .stat{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:baseline;gap:6px;border:1.2px solid var(--line)!important;border-radius:999px!important;padding:6px 14px!important;background:#fff!important}
+.chapter .stat:hover{background:var(--acento)!important}
+.chapter .stat b{font-family:var(--titulo)!important;font-weight:500!important;font-size:15px!important;line-height:1!important}
+.chapter .stat span{font-family:var(--titulo);font-weight:500;font-size:14px!important;color:#111!important;margin:0!important}
+.chapter .stat small{position:absolute;left:14px;top:calc(100% + 4px);font-size:9.5px!important;color:#6b6b63;white-space:nowrap}
+#minimap{border:1.2px solid var(--line)!important;border-radius:20px!important;background:#fff!important;overflow:hidden}
+.dock button.on svg{border-radius:50%;background:color-mix(in srgb,var(--acento) 70%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--acento) 70%,#fff)}
+
+/* ---------- Sumá tu voz: formas amarillas, flecha amarilla ---------- */
+.sv-acc button{background:transparent!important;border:0!important;box-shadow:none!important;transition:transform .3s var(--e17)!important}
+.sv-acc button svg{transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+.sv-acc button:hover svg{transform:translateY(-4px) rotate(-6deg)}
+.sv-acc button b{font-family:var(--titulo);font-weight:500}
+.sv-acc button::after{content:"";display:block;width:16px;height:24px;margin:6px auto 0;background:var(--arr17) no-repeat center/contain;transform:rotate(-90deg);transition:translate .25s}
+.sv-acc button:hover::after,.sv-acc button[aria-checked="true"]::after,.sv-acc button.on::after{translate:0 -6px}
+.sv-acc button[aria-checked="true"] svg path,.sv-acc button.on svg path{stroke-width:3.2}
+.sv-txt,#sv-txt,.sv-map{border:1.2px solid var(--line)!important;border-radius:18px!important;background:#fff!important}
+.sv-pub,#sv-pub{border-radius:999px!important;border:1.2px solid var(--line)!important;background:var(--acento)!important;color:#111!important}
+
+/* ---------- Burbujas: los círculos se corren con el cursor ---------- */
+.bub-tip{position:absolute;z-index:3;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .15s;background:#fff;border:1.2px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:500;color:#111;white-space:nowrap}
+.bub-tip.on{opacity:1}
+.tip17{position:fixed;z-index:60;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .15s;background:#fff;border:1.2px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:500;color:#111;white-space:nowrap}
+.tip17.on{opacity:1}
+
+/* ---------- Títulos de sección siempre a la izquierda ---------- */
+.ev-sec:nth-of-type(even) .ev-h,.op-sec:nth-of-type(even) .op-sec-h,.cp-sec:nth-of-type(even) .op-sec-h{width:auto!important;margin-left:0!important;text-align:left!important}
+.ev-n,.op-n{color:var(--acento)!important;font-family:var(--titulo)!important;font-weight:300!important;font-size:clamp(34px,3.4vw,56px)!important;line-height:1!important;-webkit-text-stroke:.6px #c9b92a}
+.rv17{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .8s var(--e17)}
+.rv17.in17{opacity:1;transform:none}
+
+/* ---------- Menos scroll ---------- */
+.iscroll{height:480vh!important}
+.ar-dots{height:120vh!important}
+@media (max-width:760px){.ar-dots{height:110vh!important}}
+@media (min-width:761px){.chapter{margin-bottom:30vh!important}.chapters > .chapter:last-child{margin-bottom:8vh!important}}
+@media (max-width:760px){.chapter{margin-bottom:24svh!important}}
+@media (prefers-reduced-motion:reduce){.rv17{opacity:1;transform:none}}

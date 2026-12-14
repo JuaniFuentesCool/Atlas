@@ -1,0 +1,25 @@
+/* =================== v22 · sólo celular (la compu no cambia) =================== */
+@media (max-width:760px){
+  /* barra de arriba: todo en una línea */
+  .skip-intro{white-space:nowrap!important;padding:5px 11px!important;font-size:12px!important;line-height:1.1!important}
+  .lp21{height:28px;padding:0 9px;font-size:11px;gap:4px}
+  .lp21 svg{width:9px;height:9px}
+  /* intro: el gráfico ocupa la mitad de abajo, centrado (el encuadre lo ajusta js/v22.js) */
+  .istage > svg{transition:opacity .35s;top:36%!important;bottom:64px!important;height:auto!important}
+  .istage:has(.istep:last-child.on) > svg{opacity:0}
+  /* evidencia · cómo se procesa: el gráfico arriba y centrado, los pasos abajo */
+  .pr-steps{grid-template-columns:1fr!important;justify-items:center}
+  .pr-steps > *{width:100%}
+  .pr-vis{max-width:320px!important;margin-inline:auto!important}
+  /* evidencia · qué se puede hacer acá: cuadrículas centradas */
+  .nr-waffle{margin-inline:auto;max-width:240px}
+  .nr-ch svg{display:block;margin-inline:auto}
+  /* oportunidades · contexto para decidir: gráficos centrados */
+  .cx-sq{margin:8px auto!important}
+  .cx-dots{justify-content:center}
+}
+@media (max-width:760px){
+  /* Sumá tu voz: el plano entra entero en la pantalla (se acerca y se mueve con el dedo) */
+  .sv-map{overflow:hidden!important}
+  #sv-map{min-width:0!important;width:100%!important;aspect-ratio:2/1!important;height:auto!important}
+}

@@ -1,0 +1,96 @@
+/* =========================================================================
+   ATLAS v18 · una web viva (capa de juego sobre v17, misma interfaz)
+   ========================================================================= */
+
+/* ---------- Lienzo de formas (teclado / clic en el fondo) ---------- */
+.fx18{position:fixed;inset:0;width:100vw;height:100vh;z-index:70;pointer-events:none}
+
+/* ---------- Botón de sonido ---------- */
+.snd18{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:75;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 10px;
+  border:1.2px solid var(--line);border-radius:999px;background:#fff;color:#111;font:500 12px/1 var(--sans);cursor:pointer;transition:background .2s,transform .3s var(--e17)}
+.snd18 i{display:flex;align-items:flex-end;gap:2px;width:16px;height:14px}
+.snd18 i::before,.snd18 i::after{content:"";flex:1;background:#111;border-radius:2px;height:30%}
+.snd18 i{background:linear-gradient(#111,#111) center bottom/3px 55% no-repeat}
+.snd18.on{background:var(--acento)}
+.snd18.on i::before{animation:eq18 .8s ease-in-out infinite alternate}
+.snd18.on i::after{animation:eq18 .8s ease-in-out .3s infinite alternate}
+.snd18:hover{transform:translateY(-2px)}
+@keyframes eq18{to{height:100%}}
+body[data-view="recorrido"] .snd18,body[data-view="archivo"] .snd18,body[data-view="oportunidades"] .snd18,body[data-view="compara"] .snd18{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+@media (min-width:761px){body[data-view] .snd18{bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- Aviso de juego ---------- */
+.hint18{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:76;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:6px;
+  padding:8px 16px 8px 8px;border:1.2px solid var(--line);border-radius:999px;background:#fff;font:500 13px/1.2 var(--sans);color:#111;pointer-events:none;transition:opacity .5s,transform .6s var(--e17);white-space:nowrap}
+.hint18.on{opacity:1;transform:translate(-50%,0)}
+.k18{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--acento);border:1.2px solid #c9b92a;font-weight:600;font-size:12px;animation:key18 1.2s ease-in-out infinite}
+.k18:nth-child(2){animation-delay:.15s}.k18:nth-child(3){animation-delay:.3s}
+@keyframes key18{50%{transform:translateY(-4px)}}
+@media (max-width:560px){.hint18{font-size:12px;white-space:normal;width:calc(100% - 32px);justify-content:center}.hint18 .k18{display:none}}
+
+/* ---------- Cursor que acompaña ---------- */
+.cur18{position:fixed;left:0;top:0;z-index:80;pointer-events:none;width:0;height:0}
+.cur18 span{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:1.4px solid #111;transition:transform .35s var(--e17),background-color .25s,border-color .25s}
+.cur18.big span{transform:scale(1.9);background:rgba(248,229,68,.55);border-color:transparent;mix-blend-mode:multiply}
+.cur18.press span{transform:scale(.7)}
+.cur18.big.press span{transform:scale(1.5)}
+
+/* ---------- Barra de lectura ---------- */
+.bar18{position:fixed;left:0;right:0;top:0;height:3px;z-index:72;background:var(--acento);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+
+/* ---------- Píldoras de los títulos ---------- */
+.p17 .w17{position:relative;will-change:translate;user-select:none;cursor:grab;rotate:calc(var(--vel,0) * 2.4deg)}
+.p17 .w17:nth-child(even){rotate:calc(var(--vel,0) * -2.4deg)}
+.p17 .w17.drag{cursor:grabbing;background:var(--acento);z-index:5;box-shadow:0 10px 0 -4px rgba(17,17,17,.12)}
+.p17:not(.pop18) .w17{opacity:0;transform:translateY(24px) scale(.6)}
+.p17.pop18 .w17{animation:pop18 .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes pop18{from{opacity:0;transform:translateY(26px) scale(.55) rotate(-8deg)}to{opacity:1;transform:none}}
+.p17 .w17:hover{transform:none}
+
+/* ---------- Las miradas cantan ---------- */
+svg circle{transform-box:fill-box;transform-origin:center}
+.sing18{animation:sing18 .9s cubic-bezier(.3,1.6,.4,1)}
+@keyframes sing18{0%{scale:1 1}18%{scale:1.14 .86}36%{scale:.9 1.12}54%{scale:1.06 .95}72%{scale:.98 1.03}100%{scale:1 1}}
+.u-actor,.u-actor circle{cursor:pointer}
+
+/* ---------- Puertas y tarjetas que se inclinan ---------- */
+.half,.ar-card,.lcard,.op-kpis > div,.nm-c,.cmp-card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px))!important;transform-style:preserve-3d;transition:transform .5s var(--e17),background-color .25s,flex .5s var(--e17)!important}
+.half:hover,.ar-card:hover,.lcard:hover,.op-kpis > div:hover,.nm-c:hover,.cmp-card:hover{--ty:-6px;transition:transform .12s linear,background-color .25s,flex .5s var(--e17)!important}
+.half::after,.ar-card::after,.lcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 45%)}
+.half:hover::after,.ar-card:hover::after,.lcard:hover::after{opacity:1}
+.ar-card,.lcard{position:relative}
+.half-pv svg{transition:transform .6s var(--e17)}
+.half:hover .half-pv svg{transform:scale(1.06) rotate(-1.5deg)}
+
+/* ---------- Títulos de sección: palabras que suben ---------- */
+.wt18 .wm18{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.wt18 .wm18 > span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--e17);transition-delay:calc(var(--i,0) * 45ms)}
+.wt18.up18 .wm18 > span{transform:none}
+
+/* ---------- Cintas de palabras ---------- */
+.mq18{overflow:hidden;border-block:1.2px solid var(--line);background:#fff;padding:14px 0;position:relative;z-index:2}
+.mq18.dark{background:#111;border-color:#111}
+.mq18-in{display:flex;width:max-content;will-change:transform}
+.mq18 i{display:inline-flex;align-items:center;gap:14px;padding:0 28px;font-style:normal;cursor:default}
+.mq18 svg{width:34px;height:34px;flex:none;transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+.mq18 b{font-family:var(--titulo);font-weight:300;font-size:clamp(30px,4.2vw,64px);line-height:1;letter-spacing:-.03em;color:#111;white-space:nowrap}
+.mq18.dark b{color:#fff}
+.mq18 i:hover svg,.mq18 i.hop svg{transform:rotate(180deg) scale(1.25)}
+.mq18 i:hover b{color:transparent;-webkit-text-stroke:1px currentColor}
+.mq18 i:hover b{-webkit-text-stroke-color:#111}.mq18.dark i:hover b{-webkit-text-stroke-color:#fff}
+#view-umbral{position:relative}
+
+/* ---------- Formas flotando detrás de la intro ---------- */
+.fl18{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fl18 > div{position:absolute;opacity:.55;will-change:transform}
+.fl18 svg{width:100%;height:100%;display:block;overflow:visible}
+.istage > svg{z-index:1}
+
+@media (prefers-reduced-motion:reduce){
+  .p17 .w17,.p17:not(.pop18) .w17{opacity:1;transform:none;animation:none;rotate:0deg}
+  .wt18 .wm18 > span{transform:none}
+  .sing18{animation:none}
+}
+@media (hover:none){.p17 .w17{cursor:default}}
+@media (max-width:760px){.snd18{width:36px;height:36px;padding:0;justify-content:center}.snd18 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
